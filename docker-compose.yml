@@ -1,0 +1,43 @@
+# Project: Support Chat Messenger by Zahra Ahmadi
+# Manual project name to avoid issues with non-ASCII folder
+name: ahmadi-messenger
+
+services:
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/messenger
+      - WATCHFILES_FORCE_POLLING=true  # Force polling for file changes in Docker volumes (fixes M1/macOS issues)
+    depends_on:
+      - db
+    volumes:
+      - ./api/app.py:/app/app.py  # Mount only app.py for hot reload (avoids overriding packages/Dockerfile)
+    restart: unless-stopped
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]  # --reload-dir not needed with polling
+
+  client:
+    build: ./client
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    volumes:
+      - ./client:/usr/share/nginx/html:ro  # Mount client files for live reload (ro: read-only for safety)
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=messenger
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

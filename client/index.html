@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Chat Messenger</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>Support Chat</h1>
+            <p>Chat with our support team</p>
+        </div>
+        <div class="messages-container" id="messages"></div>
+        <div class="input-container">
+            <select id="sender">
+                <option value="User">You </option>
+                <option value="Agent">Support Agent</option>
+            </select>
+            <input type="text" id="title" placeholder="Message title (e.g., My Issue)">
+            <textarea id="message" placeholder="Type your message here..."></textarea>
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
